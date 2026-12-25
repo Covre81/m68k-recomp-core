@@ -337,7 +337,24 @@ unsigned m68k_68000_nominal_cycles(const M68KInstr *instr)
     }
 
     /* ---- Multiply / divide (data-dependent; documented policy) --------- */
-    case MN_MULU: case MN_MULS: return 38 + 2 * 8 + ea;   /* average operand */
+    case MN_MULU:
+        if (instr->src_ea == 0x3C && instr->word_count >= 2) {
+            uint16_t imm = instr->words[1];
+            int n = 0;
+            for (int b = 0; b < 16; b++) n += (imm >> b) & 1;
+            return (unsigned)(38 + 2 * n + ea);
+        }
+        return (unsigned)(38 + 2 * 8 + ea);   /* average operand */
+    case MN_MULS:
+        if (instr->src_ea == 0x3C && instr->word_count >= 2) {
+            uint32_t v = ((uint32_t)instr->words[1]) << 1;
+            int n = 0;
+            for (int b = 0; b < 16; b++) {
+                if (((v >> b) & 1u) != ((v >> (b + 1)) & 1u)) n++;
+            }
+            return (unsigned)(38 + 2 * n + ea);
+        }
+        return (unsigned)(38 + 2 * 8 + ea);   /* average operand */
     case MN_DIVU:               return 140 + ea;
     case MN_DIVS:               return 158 + ea;
 
