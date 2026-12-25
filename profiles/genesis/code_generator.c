@@ -2118,7 +2118,7 @@ static void emit_cycle_drift_correction(FILE *f, const M68KInstr *instr)
             if (reg_count_mode) {
                 /* Static policy assumed an average count of 4; the real
                  * count is Dn masked to 6 bits (68000 shift-count range). */
-                int dreg = w0 & 7;
+                int dreg = (w0 >> 9) & 7;   /* count register is bits 11-9; bits 2-0 are the register being shifted */
                 snprintf(corr_buf, sizeof corr_buf,
                          "(2*((int)(g_cpu.D[%d] & 63u) - 4))", dreg);
                 corr_expr = corr_buf;
